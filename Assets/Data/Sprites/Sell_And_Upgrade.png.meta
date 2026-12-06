@@ -223,7 +223,10 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Sell_And_Upgrade_0: 8366351680218026649
+      Sell_And_Upgrade_1: 2361724638584021998
+      Sell_And_Upgrade_2: 6784456925066947983
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

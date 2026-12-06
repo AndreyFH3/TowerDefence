@@ -23,7 +23,6 @@ public class SpotBuildingSubUpgradeView : MonoBehaviour
     private void Close()
     {
         Destroy(gameObject);
-        OnClose?.Invoke();
     }
 
     public void SetUpgradeButtonInteractable( bool value)
@@ -40,6 +39,7 @@ public class SpotBuildingSubUpgradeView : MonoBehaviour
         
     private void OnDestroy()
     {
+        OnClose?.Invoke();
         _upgradeButton.onClick.RemoveAllListeners();
         _sellButton.onClick.RemoveAllListeners();
         _closeButton.onClick.RemoveAllListeners();

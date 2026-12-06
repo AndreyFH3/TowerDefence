@@ -1,60 +1,72 @@
+using System;
 using Cysharp.Threading.Tasks;
+using Levels;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Zenject;
 
 namespace Game.Core
 {
     public class LoadingScreenModel
     {
-        private ZenjectSceneLoader _sceneLoader;
-        private enum ScenesNames { MenuScene, BootstrapScene, BattleScene }
-    
-        public System.Action OnSceneLoadStart;
-        public System.Action OnSceneLoadFinish;
-        public System.Action<float> OnSceneLoad;
-        [Inject]
-        public void Init(ZenjectSceneLoader sceneLoader)
+        private readonly ZenjectSceneLoader _sceneLoader;
+        private readonly LevelSceneInfo _level;
+        private bool _loading;
+
+        public event Action OnSceneLoadStart;
+        public event Action OnSceneLoadFinish;
+        public event Action<float> OnSceneLoad;
+
+        public LoadingScreenModel(ZenjectSceneLoader sceneLoader, LevelSceneInfo level)
         {
             _sceneLoader = sceneLoader;
+            _level = level;
         }
 
-        private void LoadSceneAsync(ScenesNames sceneName)
+        public UniTask<bool> LoadBootstrapSceneAsync() => LoadScene("BootstrapScene");
+        public UniTask<bool> LoadBaseSceneAsync() => LoadScene("MenuScene");
+        public async UniTask<bool> LoadBattleSceneAsync(string levelId)
         {
-            string sceneId = sceneName.ToString();
-            OnSceneLoadStart?.Invoke();
-            LoadScene(sceneId).Forget();
+            if (_loading || string.IsNullOrEmpty(levelId))
+                return false;
+
+            string previousLevel = _level.LevelId;
+            _level.LevelId = levelId;
+            if (await LoadScene("BattleScene"))
+                return true;
+
+            _level.LevelId = previousLevel;
+            return false;
         }
 
-        private async UniTask LoadScene(string sceneId)
+        private async UniTask<bool> LoadScene(string sceneName)
         {
+            if (_loading)
+                return false;
+
+            _loading = true;
             try
             {
-                AsyncOperation result = _sceneLoader.LoadSceneAsync(sceneId);
-                while (!result.isDone)
+                OnSceneLoadStart?.Invoke();
+                var operation = _sceneLoader.LoadSceneAsync(sceneName);
+                while (!operation.isDone)
                 {
-                    OnSceneLoad?.Invoke(result.progress);
-                    await UniTask.WaitForEndOfFrame();
+                    OnSceneLoad?.Invoke(Mathf.Clamp01(operation.progress / 0.9f));
+                    await UniTask.Yield(PlayerLoopTiming.Update);
                 }
+
+                OnSceneLoad?.Invoke(1);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Could not load scene '{sceneName}'. {exception}");
+                return false;
+            }
+            finally
+            {
+                _loading = false;
                 OnSceneLoadFinish?.Invoke();
             }
-            catch 
-            {
-                Debug.Log("Scene Loading Canceled!");
-            }
-        }
-        public void LoadBootstrapSceneAsync()
-        {
-            LoadSceneAsync(ScenesNames.BootstrapScene);
-        }
-
-        public void LoadBaseSceneAsync()
-        {
-            LoadSceneAsync(ScenesNames.MenuScene);
-        }
-        public void LoadBattleSceneAsync()
-        {
-            LoadSceneAsync(ScenesNames.BattleScene);
         }
     }
 }

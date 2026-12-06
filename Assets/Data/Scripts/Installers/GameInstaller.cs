@@ -17,10 +17,10 @@ namespace Installers
             #region LoadingScreen
             Container.Bind<LoadingScreenModel>().AsSingle().NonLazy();
             Container.Bind<LoadingScreenView>().FromComponentInNewPrefab(_loadingScreenView).AsSingle();
-            Container.Bind<LoadingScreenPresenter>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<LoadingScreenPresenter>().AsSingle().NonLazy();
             Container.Bind<LevelSceneInfo>().AsSingle().NonLazy();
             #endregion
-            Container.Bind<GameIniter>().AsSingle().NonLazy();
+            Container.BindInterfacesAndSelfTo<GameIniter>().AsSingle().NonLazy();
 
             #region Saves
             SaveSystem saveSystem = new SaveSystem();

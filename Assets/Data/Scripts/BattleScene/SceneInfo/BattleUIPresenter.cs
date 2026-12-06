@@ -1,84 +1,65 @@
-using System.Linq;
-using System.Runtime.CompilerServices;
-using Levels.Info;
+using System;
 using Levels.Managers;
 using Sounds;
-using Unity.VisualScripting;
 using UnityEngine;
-using Zenject;
 
 namespace Levels.Game
 {
-    public class BattleUIPresenter
+    public class BattleUIPresenter : IDisposable
     {
-        private BattleUIView _view;
-        private BattleManager _model;
-        private LevelInfo _levelInfo;
-        private Wallet _wallet;
-        private SoundPlayer _soundPlayer;
+        private readonly BattleUIView _view;
+        private readonly BattleManager _battle;
+        private readonly SoundPlayer _sound;
 
-        [Inject]
-        public void Init(BattleUIView view, BattleManager model, LevelInfoContainer container, LevelSceneInfo sceneInfo, SoundPlayer soundPlayer)
+        public BattleUIPresenter(BattleUIView view, BattleManager battle, SoundPlayer sound)
         {
             _view = view;
-            _model = model;
-            _wallet = _model.Wallet;
-            _soundPlayer = soundPlayer;
-            _levelInfo = container.GetLevelInfo(sceneInfo.LevelId);
+            _battle = battle;
+            _sound = sound;
 
-            _model.SetPoints(_levelInfo.Points);
-            _model.SetWaves(_levelInfo.Waves);
-
-            _model.OnMainTowerDamaged += SetHealth;
-
-            _model.OnWaveStarted += SetWaves;
-            _model.OnWaveFinished += ActiveStartButtonState;
-            
+            _battle.OnMainTowerDamaged += SetHealth;
+            _battle.OnWaveStarted += RefreshWave;
+            _battle.OnWaveFinished += RefreshWave;
             _view.OnStartButtonPress += StartWave;
-            _view.OnPauseButtonPress += SetPause;
-            _model.Wallet.OnCoinsValueChanged += SetWalletValue;
+            _view.OnPauseButtonPress += Pause;
+            _battle.Wallet.OnCoinsValueChanged += RefreshCoins;
 
-            SetHealth(_model.Health);
-            SetWaves();
-            SetWalletValue();
-        }
-        
-        private void SetPause()
-        {
-            _model.Pause();
-            _soundPlayer.PlayClickSound();
+            SetHealth(_battle.Health);
+            RefreshWave();
+            RefreshCoins();
         }
 
-        private void SetWalletValue()
+        private void Pause()
         {
-            _view.SetCoins(_wallet.Coins);
+            _battle.Pause();
+            _sound.PlayClickSound();
         }
 
         private void StartWave()
         {
-            _model.StartWave();
-            _soundPlayer.PlayClickSound();
-            DisableStartButtonState();
+            if (_battle.StartWave())
+                _sound.PlayClickSound();
         }
 
-        private void ActiveStartButtonState() 
+        private void RefreshCoins() => _view.SetCoins(_battle.Wallet.Coins);
+
+        private void SetHealth(float value) => _view.SetHealthInfo(Mathf.RoundToInt(value).ToString());
+
+        private void RefreshWave()
         {
-            _view.SetStartButtonState(true);
-        }
-        private void DisableStartButtonState() 
-        {
-            _view.SetStartButtonState(false);
+            var (current, total) = _battle.GetWavesInfo();
+            _view.SetWaveInfo($"{current}/{total}");
+            _view.SetStartButtonState(_battle.CanStartWave);
         }
 
-        private void SetHealth(float value)
+        public void Dispose()
         {
-            _view.SetHealthInfo($"{Mathf.RoundToInt(value)}");
-        }
-
-        private void SetWaves()
-        {
-            var data = _model.GetWavesInfo();
-            _view.SetWaveInfo($"{data.Item1}/{data.Item2}");
+            _battle.OnMainTowerDamaged -= SetHealth;
+            _battle.OnWaveStarted -= RefreshWave;
+            _battle.OnWaveFinished -= RefreshWave;
+            _view.OnStartButtonPress -= StartWave;
+            _view.OnPauseButtonPress -= Pause;
+            _battle.Wallet.OnCoinsValueChanged -= RefreshCoins;
         }
     }
 }

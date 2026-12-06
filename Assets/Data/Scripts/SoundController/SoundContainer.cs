@@ -14,17 +14,23 @@ public class SoundContainer : ScriptableObject
 
     public AudioClip GetSfx(string id)
     {
-        foreach (var s in _sfxSounds)
-            if (s.Id == id)
-                return s.Clip;
-        return null;
+        return FindClip(_sfxSounds, id);
     }
 
     public AudioClip GetMusic(string id)
     {
-        foreach (var s in _music)
-            if (s.Id == id)
-                return s.Clip;
+        return FindClip(_music, id);
+    }
+
+    private static AudioClip FindClip(SoundEntry[] entries, string id)
+    {
+        if (entries == null)
+            return null;
+
+        foreach (var entry in entries)
+            if (entry != null && entry.Id == id)
+                return entry.Clip;
+
         return null;
     }
 }

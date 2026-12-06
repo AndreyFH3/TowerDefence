@@ -1,14 +1,14 @@
+using System;
 using Game.Core;
 using Levels.Managers;
 using Zenject;
-using UnityEngine;
 using Levels.Info;
 using Sounds;
 
 namespace Levels.Game
 {
 
-    public class BattleResultPresenter
+    public class BattleResultPresenter : IDisposable
     {
         private BattleManager _manager;
         private BattleResultView _view;
@@ -42,9 +42,10 @@ namespace Levels.Game
         private void NextMission()
         {
             var level = _levelContainer.GetLevelInfo(_levelContainer.GetLevelNumber(_sceneInfo.LevelId) + 1);
-            if(level != null) 
-                _sceneInfo.LevelId = level.LevelId;
-            _loading.LoadBattleScene();
+            if (level == null || string.IsNullOrEmpty(level.LevelId))
+                return;
+
+            _loading.LoadBattleScene(level.LevelId);
             _soundPlayer.PlayClickSound();
         }
 
@@ -65,11 +66,20 @@ namespace Levels.Game
         private void SetWin()
         {
             _soundPlayer.PlayWinSound();
-            if (_levelContainer.GetLevelNumber(_sceneInfo.LevelId) >= _levelContainer.MaxLevelIndex)
+            var next = _levelContainer.GetLevelInfo(_levelContainer.GetLevelNumber(_sceneInfo.LevelId) + 1);
+            if (next == null || string.IsNullOrEmpty(next.LevelId))
                 _view.DisableNextMissionButton();
 
             _view.gameObject.SetActive(true);
             _view.SetResults(true);
+        }
+
+        public void Dispose()
+        {
+            _manager.OnBattleWin -= SetWin;
+            _manager.OnBattleLose -= SetLose;
+            _view.OnHomeButtonClick -= LoadHome;
+            _view.OnNextButtonClick -= NextMission;
         }
     }
 }

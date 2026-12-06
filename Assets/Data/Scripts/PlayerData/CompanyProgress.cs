@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Core;
+using Levels.Info;
 using UnityEngine;
 
 namespace PlayerData
@@ -9,13 +10,11 @@ namespace PlayerData
     {
         [SerializeField] private List<string> _passedIds = new();
 
-        public System.Action OnPassed;
-        public int LastPassed => _passedIds.Count;
-
         public void SetPassed(string id) 
         {
-            if (!CheckPassed(id))
+            if (!string.IsNullOrEmpty(id) && !CheckPassed(id))
             {
+                _passedIds ??= new();
                 _passedIds.Add(id);
                 new SaveSystem().Save(this, "COMPANY_PROGRESS");
             }
@@ -23,7 +22,24 @@ namespace PlayerData
 
         public bool CheckPassed(string id)
         {
-            return _passedIds.Contains(id);
+            return _passedIds?.Contains(id) ?? false;
+        }
+
+        public LevelInfo GetNextLevel(IEnumerable<LevelInfo> levels)
+        {
+            foreach (var level in levels)
+            {
+                if (level != null && !string.IsNullOrEmpty(level.LevelId) && !CheckPassed(level.LevelId))
+                    return level;
+            }
+
+            return null;
+        }
+
+        public bool IsUnlocked(LevelInfo level, LevelInfo nextLevel)
+        {
+            return level != null && !string.IsNullOrEmpty(level.LevelId) &&
+                (level == nextLevel || CheckPassed(level.LevelId));
         }
     }
 }

@@ -1,87 +1,63 @@
-using System.Collections.Generic;
 using Levels.Info;
 using UnityEngine;
-using Zenject;
 
 namespace Levels.Enemies
 {
     public class EnemyModel
     {
-        private Vector3[] _cells;
-        
-        private float _currentHealth;
-        private int _maxHealth;
-        private int _cellIndex;
-        private readonly Dictionary<(EnemyType, BulletType), float> _multipliers =
-            new()
+        private readonly EnemyData _data;
+        private float _health;
+        private int _nextPoint = 1;
+
+        public EnemyModel(EnemyData data, Vector3 position)
+        {
+            _data = data;
+            _health = data.Health;
+            Position = position;
+        }
+
+        public Vector3 Position { get; private set; }
+        public float HealthFraction => _health / _data.Health;
+        public bool IsAlive => _health > 0;
+        public int Damage => _data.AttackPower;
+        public int KillReward => _data.KillCost;
+
+        public bool Advance(System.Collections.Generic.IReadOnlyList<Vector3> route, float deltaTime)
+        {
+            float remaining = _data.Speed * deltaTime;
+            while (_nextPoint < route.Count)
             {
-                {(EnemyType.Base, BulletType.Base), 1f},
-                {(EnemyType.Base, BulletType.Water), 0.8f},
-                {(EnemyType.Base, BulletType.Fire), 0.8f},
+                Vector3 target = route[_nextPoint];
+                float distance = Vector3.Distance(Position, target);
+                if (distance > remaining)
+                {
+                    Position = Vector3.MoveTowards(Position, target, remaining);
+                    return false;
+                }
 
-                {(EnemyType.Water, BulletType.Base), 0.9f},
-                {(EnemyType.Water, BulletType.Water), 0.25f},
-                {(EnemyType.Water, BulletType.Fire), 2f},
+                Position = target;
+                remaining -= distance;
+                _nextPoint++;
+            }
 
-                {(EnemyType.Fire, BulletType.Base), 0.9f},
-                {(EnemyType.Fire, BulletType.Fire), 0.25f},
-                {(EnemyType.Fire, BulletType.Water), 2f},
+            return true;
+        }
+
+        public void TakeDamage(float amount, BulletType attackType)
+        {
+            _health = Mathf.Max(0, _health - amount * DamageMultiplier(_data.EnemyType, attackType));
+        }
+
+        private static float DamageMultiplier(EnemyType enemy, BulletType attack)
+        {
+            return (enemy, attack) switch
+            {
+                (EnemyType.Base, BulletType.Water or BulletType.Fire) => 0.8f,
+                (EnemyType.Water or EnemyType.Fire, BulletType.Base) => 0.9f,
+                (EnemyType.Water, BulletType.Water) or (EnemyType.Fire, BulletType.Fire) => 0.25f,
+                (EnemyType.Water, BulletType.Fire) or (EnemyType.Fire, BulletType.Water) => 2f,
+                _ => 1f
             };
-        public bool IsAlive { get; protected set; } = true;
-        public float Speed { get; protected set; }
-        public float Damage { get; protected set; }
-        public string Name { get; protected set; }
-        public int KillCost { get; protected set; }
-        private EnemyType _enemyType;
-
-        public Vector3 CurrentPosition { get; set; }
-        public float HealthPercents => _currentHealth / _maxHealth;
-
-        public System.Action<EnemyModel> OnDie;
-        public System.Action<EnemyModel> OnDamageMainTower;        
-        public System.Action<float> OnUnitDamaged; 
-
-        public void Init(EnemyData config, Vector3[] way)
-        {
-            _currentHealth = config.Health;
-            _maxHealth = config.Health;
-            _cells = way;
-            Name = config.EnemyName;
-            Speed = config.Speed;
-            Damage = config.AttackPower;
-            KillCost = config.KillCost;
-        }
-
-        public void GetDamage(float value, BulletType bulletType)
-        {
-            var damageValue = value * CalculateMultiplayer(bulletType);
-            _currentHealth -= damageValue;
-            OnUnitDamaged?.Invoke(HealthPercents);
-            if(_currentHealth <= 0)
-            {
-                IsAlive = false;
-                OnDie?.Invoke(this);
-            }
-        }
-
-        public Vector3 GetCurrentCell()
-        {
-            return _cells[_cellIndex];
-        }
-
-        public void NextCell()
-        {
-            _cellIndex++;
-            if(_cellIndex >= _cells.Length)
-            {
-                OnDamageMainTower?.Invoke(this);
-                _cellIndex = _cells.Length - 1;
-            }
-        }
-
-        private float CalculateMultiplayer(BulletType bulletType)
-        {
-            return _multipliers.TryGetValue((_enemyType, bulletType), out var value) ? value : 1f;
         }
     }
 }

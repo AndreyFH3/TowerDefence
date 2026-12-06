@@ -26,22 +26,21 @@ public class SpotBuildSubView : MonoBehaviour
         _close.onClick.AddListener(Close);
     }
 
-    public void SetBasePrice(int value)
+    public void SetBasePrice(int? value)
     {
-        _tryBuyBaseText.text = value.ToString();
+        _tryBuyBaseText.text = value?.ToString() ?? "—";
     }
-    public void SetFirePrice(int value)
+    public void SetFirePrice(int? value)
     {
-        _tryBuyFireText.text = value.ToString();
+        _tryBuyFireText.text = value?.ToString() ?? "—";
     }
-    public void SetWaterPrice(int value)
+    public void SetWaterPrice(int? value)
     {
-        _tryBuyWaterText.text = value.ToString();
+        _tryBuyWaterText.text = value?.ToString() ?? "—";
     }
 
     private void Close()
     {
-        OnClose?.Invoke();
         Destroy(this.gameObject);
     }
     public void SetBaseButtonInteraction(bool value)
@@ -60,6 +59,7 @@ public class SpotBuildSubView : MonoBehaviour
 
     private void OnDestroy()
     {
+        OnClose?.Invoke();
         _tryBuyBase.onClick.RemoveAllListeners();
         _tryBuyFire.onClick.RemoveAllListeners();
         _tryBuyWater.onClick.RemoveAllListeners();

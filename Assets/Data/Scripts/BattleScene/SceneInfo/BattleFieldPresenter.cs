@@ -26,8 +26,14 @@ namespace Levels.Game
 
 		private void CreateBattleFieldView(string id)
 		{
-			if(!string.IsNullOrEmpty(id))
-				_view = _container.ResolveId<BattleFieldView.BattleFieldViewFabric>(id).Create();
+			if (!string.IsNullOrEmpty(id))
+			{
+				var factory = _container.TryResolveId<BattleFieldView.BattleFieldViewFabric>(id);
+				if (factory == null)
+					Debug.LogError($"No battlefield registered for level '{id}'.");
+				else
+					_view = factory.Create();
+			}
 		}
 
 		private void InitSpots()

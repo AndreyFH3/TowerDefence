@@ -1,5 +1,3 @@
-using Levels.Info;
-using Menu.LevelSelect;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,8 +7,7 @@ namespace Levels.Enemies
     {
         [SerializeField] private Slider _healthLine;
         [SerializeField] private Animator _animator;
-
-        public System.Action OnDestroyGameObject;
+        [SerializeField, Min(0)] private float _deathDisplayTime = 0.25f;
 
         public void SetHealth(float value) => _healthLine.value = value;
 
@@ -21,7 +18,8 @@ namespace Levels.Enemies
 
         public void SetDieAnimation()
         {
-            _animator.SetTrigger("DIE"); Dispose();
+            _animator.SetTrigger("DIE");
+            Destroy(gameObject, _deathDisplayTime);
         }
 
         public void SetPosition(Vector3 position)
@@ -34,12 +32,5 @@ namespace Levels.Enemies
             Destroy(gameObject);
         }
 
-        private void OnDestroy()
-        {
-            OnDestroyGameObject?.Invoke();
-        }
-
-
-        public class Factory : Zenject.PlaceholderFactory<EnemyView> { }
     }
 }

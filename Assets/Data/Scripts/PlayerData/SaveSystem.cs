@@ -9,14 +9,29 @@ namespace Core
                 return null;
             
             var data = PlayerPrefs.GetString(id);
-            return JsonUtility.FromJson<T>(data);
+            try
+            {
+                return JsonUtility.FromJson<T>(data);
+            }
+            catch (System.ArgumentException exception)
+            {
+                Debug.LogWarning($"Could not read save '{id}'. {exception.Message}");
+                return null;
+            }
         }
 
         public void Save(object obj, string key)
         {
             var data = JsonUtility.ToJson(obj);
-            PlayerPrefs.SetString(key, data);
-            PlayerPrefs.Save();
+            try
+            {
+                PlayerPrefs.SetString(key, data);
+                PlayerPrefs.Save();
+            }
+            catch (PlayerPrefsException exception)
+            {
+                Debug.LogError($"Could not write save '{key}'. {exception.Message}");
+            }
         }
     }
 }

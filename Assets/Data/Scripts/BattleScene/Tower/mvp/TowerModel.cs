@@ -1,5 +1,3 @@
-﻿using System.ComponentModel;
-using Levels.Enemies;
 using Levels.Info;
 using Levels.Info.Tower;
 using UnityEngine;
@@ -8,70 +6,42 @@ namespace Levels.Tower
 {
     public class TowerModel
     {
-        private TowerData _towerData;
-        private BulletType _bulletType;
-        public int _level;
+        private readonly TowerData _data;
+        private float _cooldown;
+        private TowerLevelInfo Stats => _data.GetUpgrade(Level - 1);
 
-        public float AttackDelay {  get; protected set; }
-        public float Damage {  get; protected set; }
-        public float Distance {  get; protected set; }
-        public int UpgradePrice { get; protected set; }
-        public int SellPrice { get; protected set; }
-        public Sprite Sprite { get; protected set; }
-
-        public System.Action OnUpgrade;
-        public System.Action<TowerModel> OnSell;
-
-        public Vector3 Position { get; protected set; }
-
-        public int Level => _level + 1;
-
-        public bool IsMaxLevel => Level >= _towerData.MaxLevel;
-
-        public void Init(TowerLevelInfo data, BulletType type, TowerDataContainer container)
+        public TowerModel(TowerData data, Vector3 position)
         {
-            SetData(data);
-            _bulletType = type;
-            _towerData = container.GetTowerData(type);
+            _data = data;
+            Position = position;
         }
 
-        private void SetData(TowerLevelInfo data)
-        {
-            AttackDelay = data.AttackDelay;
-            Damage = data.Damage;
-            UpgradePrice = data.Price;
-            Distance = data.Distance;
-            Sprite = data.Sprite;
-            SellPrice = data.SellPrice;
-        }
+        public Vector3 Position { get; }
+        public int Level { get; private set; } = 1;
+        public bool IsMaxLevel => Level >= _data.MaxLevel;
+        public bool HasValidUpgrade => _data.GetUpgrade(Level)?.IsValid == true;
+        public int UpgradePrice => Stats.Price;
+        public int SellPrice => Stats.SellPrice;
+        public float Distance => Stats.Distance;
+        public float Damage => Stats.Damage;
+        public BulletType AttackType => _data.Type;
+        public Sprite Sprite => Stats.Sprite;
 
         public void Upgrade()
         {
-            if (IsMaxLevel) 
-                return;
-
-            var data = _towerData.GetUpgrade(Level);
-            _level++;
-            SetData(data);
-            OnUpgrade?.Invoke();
+            if (HasValidUpgrade)
+                Level++;
         }
 
-        public void Sell()
+        public bool ReadyToAttack(float deltaTime)
         {
-            OnSell?.Invoke(this);
+            _cooldown = Mathf.Max(0, _cooldown - deltaTime);
+            return _cooldown <= 0;
         }
 
-        public void SetPosition(Vector3 pos) => Position = pos;
-
-        public bool AttackEnemy(EnemyModel enemy)
+        public void MarkAttack()
         {
-            if (Vector3.Distance(enemy.CurrentPosition, Position) <= Distance)
-            {
-                enemy.GetDamage(Damage, _bulletType);
-                return true;
-            }
-            return false;
+            _cooldown = Stats.AttackDelay;
         }
-
     }
 }

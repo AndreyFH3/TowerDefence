@@ -1,78 +1,56 @@
+#if UNITY_EDITOR
+using System.Linq;
 using Levels.Info;
 using UnityEditor;
 using UnityEngine;
 
 namespace EditorScripts
 {
-    [CustomEditor(typeof (LevelInfoContainer))]
-public class LevelConfigEditor : Editor
-{
-        private int selectedIndex = 0; // индекс выбранного уровня
+    [CustomEditor(typeof(LevelInfoContainer))]
+    public class LevelConfigEditor : Editor
+    {
+        private int _selectedIndex;
 
         public override void OnInspectorGUI()
         {
-            // Рисуем стандартные поля (список уровней и т.п.)
             DrawDefaultInspector();
 
-            LevelInfoContainer container = (LevelInfoContainer)target;
-
-            if (container.LevelsInfo.Length == 0)
+            var container = (LevelInfoContainer)target;
+            var levels = container.LevelsInfo.Where(level => level != null).ToArray();
+            if (levels.Length == 0)
             {
-                EditorGUILayout.HelpBox("Нет уровней в контейнере!", MessageType.Warning);
+                EditorGUILayout.HelpBox("Р’ РєР°С‚Р°Р»РѕРіРµ РЅРµС‚ СѓСЂРѕРІРЅРµР№.", MessageType.Warning);
                 return;
             }
 
-            // Выбор уровня через popup
-            string[] levelNames = System.Array.ConvertAll(container.LevelsInfo, l => l.LevelId);
-            selectedIndex = EditorGUILayout.Popup("Выбранный уровень", selectedIndex, levelNames);
+            var levelIds = System.Array.ConvertAll(levels, level => level.LevelId ?? string.Empty);
+            _selectedIndex = EditorGUILayout.Popup("РЈСЂРѕРІРµРЅСЊ", Mathf.Clamp(_selectedIndex, 0, levels.Length - 1), levelIds);
+            var currentLevel = levels[_selectedIndex];
 
-            LevelInfo currentLevel = container.LevelsInfo[selectedIndex];
-
-            EditorGUILayout.Space();
-
-            if (GUILayout.Button("Собрать точки из выделенного объекта"))
+            using (new EditorGUI.DisabledScope(Selection.activeGameObject == null))
             {
-                if (Selection.activeGameObject != null)
+                if (GUILayout.Button("РЎРѕР±СЂР°С‚СЊ С‚РѕС‡РєРё РёР· РґРѕС‡РµСЂРЅРёС… РѕР±СЉРµРєС‚РѕРІ"))
                 {
-                    Transform parent = Selection.activeGameObject.transform;
-
-                    Vector3[] points = new Vector3[parent.childCount];
-                    for (int i = 0; i < parent.childCount; i++)
-                    {
+                    var parent = Selection.activeGameObject.transform;
+                    var points = new Vector3[parent.childCount];
+                    for (int i = 0; i < points.Length; i++)
                         points[i] = parent.GetChild(i).position;
-                    }
 
-                    // Передаём точки в LevelInfo
-                    currentLevel.SetPoints(points);
-
-                    EditorUtility.SetDirty(container);
-                    AssetDatabase.SaveAssets();
-
-                    Debug.Log($"Точки для уровня '{currentLevel.LevelId}' обновлены: {points.Length} шт.");
-                }
-                else
-                {
-                    Debug.LogWarning("Выдели объект с дочерними точками!");
+                    SetPoints(container, currentLevel, points);
                 }
             }
-            if (GUILayout.Button("Отчистить"))
-            {
-                if (Selection.activeGameObject != null)
-                {
-                    Vector3[] array = new Vector3[0];
 
-                    currentLevel.SetPoints(array);
+            if (GUILayout.Button("РћС‡РёСЃС‚РёС‚СЊ С‚РѕС‡РєРё"))
+                SetPoints(container, currentLevel, System.Array.Empty<Vector3>());
+        }
 
-                    EditorUtility.SetDirty(container);
-                    AssetDatabase.SaveAssets();
-
-                    Debug.Log($"Точки для уровня '{currentLevel.LevelId}' удалены");
-                }
-                else
-                {
-                    Debug.LogWarning("Выдели объект с дочерними точками!");
-                }
-            }
+        private static void SetPoints(LevelInfoContainer container, LevelInfo level, Vector3[] points)
+        {
+            Undo.RecordObject(container, "Change level route");
+            level.SetPoints(points);
+            EditorUtility.SetDirty(container);
+            AssetDatabase.SaveAssets();
         }
     }
 }
+#endif

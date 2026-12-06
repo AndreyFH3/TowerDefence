@@ -28,12 +28,15 @@ namespace Menu.LevelSelect
 
         private void CreateLevelsInfo()
         {
-            for (int i = 0; i < _model.GetLevelsInfo().Length; i++)
+            var levels = _model.GetLevelsInfo();
+            var nextLevel = _progress.GetNextLevel(levels);
+            foreach (var info in levels)
             {
-                var info = _model.GetLevelsInfo()[i];
+                if (info == null || string.IsNullOrEmpty(info.LevelId))
+                    continue;
 
                 var instance = _viewInfoFactory.Create();
-                if (i > _progress.LastPassed)
+                if (!_progress.IsUnlocked(info, nextLevel))
                     instance.DisableClick();
                 instance.SetData(info);
                 instance.OnClick += () => { OnLevelSelect(info.LevelId); _soundPlayer.PlayClickSound(); };
@@ -48,6 +51,9 @@ namespace Menu.LevelSelect
 
         public void CreateWindow()
         {
+            if (_view != null)
+                return;
+
             _view = _viewFactory.Create();
             _view.OnClose += _soundPlayer.PlayClickSound;
             CreateLevelsInfo();

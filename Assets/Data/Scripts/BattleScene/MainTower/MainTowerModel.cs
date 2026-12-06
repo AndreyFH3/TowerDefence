@@ -7,17 +7,17 @@ namespace Levels.Tower
         public System.Action OnDie;
         public System.Action<float> OnDamaged;
 
-        public float Health { get; set; } = 50;
+        public float Health { get; private set; } = 50;
 
         public void GetDamage(float damage)
         {
-            Health -= damage;
+            if (Health <= 0 || damage <= 0)
+                return;
+
+            Health = Math.Max(0, Health - damage);
             OnDamaged?.Invoke(Health);
-            if(Health <= 0)
-            {
-                Health = 0;
+            if (Health == 0)
                 OnDie?.Invoke();
-            }
         }
     }
 }

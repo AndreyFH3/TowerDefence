@@ -8,22 +8,20 @@ namespace Levels.Info
     {
         [SerializeField] private List<LevelInfo> _levelsInfo;
 
-        public int MaxLevelIndex => _levelsInfo.Count - 1;
-        public LevelInfo[] LevelsInfo => _levelsInfo.ToArray();
+        public int MaxLevelIndex => (_levelsInfo?.Count ?? 0) - 1;
+        public LevelInfo[] LevelsInfo => _levelsInfo?.ToArray() ?? System.Array.Empty<LevelInfo>();
 
         public int GetLevelNumber(string id)
         {
-            var level = _levelsInfo.IndexOf(GetLevelInfo(id));
-            return level;
+            return _levelsInfo?.FindIndex(level => level != null && level.LevelId == id) ?? -1;
         }
         public LevelInfo GetLevelInfo(string id)
         {
-            var info = _levelsInfo.Find(el => el.LevelId == id);
-            return info;
+            return string.IsNullOrEmpty(id) ? null : _levelsInfo?.Find(level => level?.LevelId == id);
         }
         public LevelInfo GetLevelInfo(int id)
         {
-            if (MaxLevelIndex < id)
+            if (id < 0 || MaxLevelIndex < id)
                 return null;
             return _levelsInfo[id];
         }

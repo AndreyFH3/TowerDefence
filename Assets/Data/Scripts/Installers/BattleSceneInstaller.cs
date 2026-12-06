@@ -18,7 +18,6 @@ public class BattleSceneInstaller : MonoInstaller
 
     [Header("Main Tower")]
     [SerializeField] private MainTowerView _mainTowerView;
-    [SerializeField] private BattleUIView _battleUIView;
     
     [Header("Enemies")]
     [SerializeField] private EnemyView _enemyViewBase; 
@@ -44,7 +43,7 @@ public class BattleSceneInstaller : MonoInstaller
         Container.Bind<TowerFactory>()
             .AsSingle();
 
-        Container.Bind<BattleManager>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<BattleManager>().AsSingle().NonLazy();
 
         Container.BindFactory<BattleFieldView, BattleFieldView.BattleFieldViewFabric>().WithId("LEVEL_1").FromComponentInNewPrefab(_battleFieldView_1).AsCached();
         Container.BindFactory<BattleFieldView, BattleFieldView.BattleFieldViewFabric>().WithId("LEVEL_2").FromComponentInNewPrefab(_battleFieldView_2).AsCached();
@@ -56,7 +55,7 @@ public class BattleSceneInstaller : MonoInstaller
         Container.Bind<MainTowerPresenter>().AsSingle().NonLazy();
         
         Container.Bind<BattleFieldPresenter>().AsSingle().NonLazy();
-        Container.Bind<BattleUIPresenter>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<BattleUIPresenter>().AsSingle().NonLazy();
 
         Container.Bind<EnemyView>().WithId(EnemyType.Base.ToString()).FromComponentInNewPrefab(_enemyViewBase).AsTransient();
         Container.Bind<EnemyView>().WithId(EnemyType.Water.ToString()).FromComponentInNewPrefab(_enemyViewWater).AsTransient();
@@ -66,7 +65,7 @@ public class BattleSceneInstaller : MonoInstaller
         Container.Bind<TowerView>().WithId(BulletType.Water.ToString()).FromComponentInNewPrefab(_towerViewWater).AsTransient();
         Container.Bind<TowerView>().WithId(BulletType.Fire.ToString()).FromComponentInNewPrefab(_towerViewFire).AsTransient();
 
-        Container.Bind<BattleResultPresenter>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<BattleResultPresenter>().AsSingle().NonLazy();
         Container.Bind<Wallet>().AsSingle().NonLazy();
         Container.Bind<BattleResultView>().FromComponentInHierarchy().AsSingle();
 
@@ -76,7 +75,7 @@ public class BattleSceneInstaller : MonoInstaller
         Container.Bind<TowerSpotModel>().AsTransient();
         Container.BindFactory<TowerSpotPresenter, TowerSpotPresenter.Factory>().AsSingle();
 
-        Container.Bind<PauseWindowPresenter>().AsSingle().NonLazy();
+        Container.BindInterfacesAndSelfTo<PauseWindowPresenter>().AsSingle().NonLazy();
         Container.Bind<PauseWindowView>().FromComponentInHierarchy().AsSingle();
     }
 }

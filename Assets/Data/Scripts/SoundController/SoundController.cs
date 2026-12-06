@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using Mono.Cecil.Cil;
 using UnityEngine;
 
 public class SoundController : MonoBehaviour
@@ -24,6 +23,9 @@ public class SoundController : MonoBehaviour
 
     public void PlayMusic(AudioClip clip, float volume, bool loop)
     {
+        if (clip == null)
+            return;
+
         _musicSource.clip = clip;
         _musicSource.volume = volume;
         _musicSource.loop = loop;
@@ -34,7 +36,8 @@ public class SoundController : MonoBehaviour
 
     public void PlaySfx(AudioClip clip, float volume)
     {
-        if (_pool.Count == 0) return;
+        if (clip == null || _pool.Count == 0)
+            return;
 
         var src = _pool.Dequeue();
         src.gameObject.SetActive(true);
@@ -49,21 +52,20 @@ public class SoundController : MonoBehaviour
     {
         try
         {
-            await UniTask.WaitForSeconds(src.clip.length);
-            src.Stop();
-            src.clip = null;
-            src.gameObject.SetActive(false);
-            _pool.Enqueue(src);
+            await UniTask.WaitUntil(() => src == null || !src.isPlaying,
+                cancellationToken: destroyCancellationToken);
         }
-        catch
+        catch (System.OperationCanceledException)
         {
-            if (src == null)
-                return;
-
-            src.Stop();
-            src.clip = null;
-            src.gameObject.SetActive(false);
-            _pool.Enqueue(src);
+            return;
         }
+
+        if (src == null)
+            return;
+
+        src.Stop();
+        src.clip = null;
+        src.gameObject.SetActive(false);
+        _pool.Enqueue(src);
     }
 }

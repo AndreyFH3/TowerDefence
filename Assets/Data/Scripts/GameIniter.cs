@@ -2,14 +2,23 @@ using Cysharp.Threading.Tasks;
 using Game.Core;
 using Zenject;
 
-public class GameIniter
+public class GameIniter : IInitializable
 {
-    [Inject]
-    public async UniTask InitGame(LoadingScreenPresenter presenter)
+    private readonly LoadingScreenPresenter _loading;
+
+    public GameIniter(LoadingScreenPresenter loading)
     {
-        //тут подгрузка всяких конфигов, авторизация и прочие вещи, которые нужно сделать, чтобы игра работала как надо ну и в конце - переход на нужную сцену, код которой ниже.
-        presenter.LoadBootstrap();
-        await UniTask.WaitForSeconds(3);
-        presenter.LoadBaseScene();
+        _loading = loading;
+    }
+
+    public void Initialize() => StartGame().Forget();
+
+    private async UniTask StartGame()
+    {
+        if (!await _loading.LoadBootstrap())
+            return;
+
+        await UniTask.WaitForSeconds(3, ignoreTimeScale: true);
+        _loading.LoadBaseScene();
     }
 }

@@ -4,12 +4,13 @@ using UnityEngine;
 
 namespace Levels.Enemies
 {
-    [CreateAssetMenu(fileName = "EnemiesData", menuName = "Game/Towers Data")]
+    [CreateAssetMenu(fileName = "EnemiesData", menuName = "Game/Enemies Data")]
 
     public class EnemyDataContainer : ScriptableObject
     {
         [SerializeField] private List<EnemyData> _enemies;
 
-        public EnemyData GetEnemyData(string id) => _enemies.Find(el => el.EnemyId == id);
+        public EnemyData GetEnemyData(string id) =>
+            string.IsNullOrEmpty(id) ? null : _enemies?.Find(enemy => enemy?.EnemyId == id);
     }
 }

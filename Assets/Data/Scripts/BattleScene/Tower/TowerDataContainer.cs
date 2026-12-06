@@ -10,7 +10,7 @@ namespace Levels.Info.Tower
 
         public TowerData GetTowerData(BulletType type)
         {
-            return _towerDatas.Find(el => el.Type == type);
+            return _towerDatas?.Find(tower => tower?.Type == type);
         }
     }
 }

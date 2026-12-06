@@ -10,16 +10,11 @@ namespace Levels.Info.Tower
         [SerializeField] private int _buildPrice = 100;
         [SerializeField] private List<TowerLevelInfo> towerUpdateNext = null;
         public BulletType Type => _type;
-        public int MaxLevel => towerUpdateNext.Count;
+        public int MaxLevel => towerUpdateNext?.Count ?? 0;
         public int BuildPrice => _buildPrice;
         public TowerLevelInfo GetUpgrade(int index)
         {
-            if (towerUpdateNext.Count < index)
-                index = towerUpdateNext.Count - 1;
-            else if (0 >= index)
-                index = 0;
-
-            return towerUpdateNext[index];
+            return index >= 0 && index < MaxLevel ? towerUpdateNext[index] : null;
         }
     }
 
@@ -38,5 +33,10 @@ namespace Levels.Info.Tower
         public int Price => _price;
         public int SellPrice => _sellPrice;
         public Sprite Sprite => _sprite;
+
+        public bool IsValid => _price >= 0 && _sellPrice >= 0 && IsNonNegativeFinite(_attackDelay) &&
+            IsNonNegativeFinite(_damage) && IsNonNegativeFinite(_distance);
+
+        private static bool IsNonNegativeFinite(float value) => value >= 0 && !float.IsInfinity(value);
     }
 }

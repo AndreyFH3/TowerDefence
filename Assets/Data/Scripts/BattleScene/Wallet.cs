@@ -1,42 +1,38 @@
+using System;
 using Levels;
 using Levels.Info;
-using Zenject;
+using UnityEngine;
 
 public class Wallet
 {
-    private int _coins;
+    public event Action OnCoinsValueChanged;
 
-    public System.Action OnCoinsValueChanged;
+    public int Coins { get; private set; }
 
-    public int Coins => _coins;
-
-    [Inject]
-    public void Init(LevelInfoContainer _container, LevelSceneInfo info)
+    public Wallet(LevelInfoContainer levels, LevelSceneInfo info)
     {
-        _coins = _container.GetLevelInfo(info.LevelId)?.CoinsDefault ?? 0;
+        Coins = Mathf.Max(0, levels.GetLevelInfo(info.LevelId)?.CoinsDefault ?? 0);
     }
 
-    public bool TrySpend(int value)
+    public bool CheckEnough(int value) => value >= 0 && value <= Coins;
+
+    internal bool TryDebit(int value)
     {
-        if (_coins - value < 0)
+        if (!CheckEnough(value))
             return false;
 
-        _coins -= value;
-        OnCoinsValueChanged?.Invoke();
+        Coins -= value;
         return true;
     }
 
-    public bool CheckEnough(int value)
-    {
-        if (_coins - value < 0)
-            return false;
-
-        return true;
-    }
+    internal void NotifyBalanceChanged() => OnCoinsValueChanged?.Invoke();
 
     public void AddCoins(int value)
     {
-        _coins += value;
-        OnCoinsValueChanged?.Invoke();
+        if (value < 0)
+            return;
+
+        Coins = (int)Math.Min(int.MaxValue, (long)Coins + value);
+        NotifyBalanceChanged();
     }
 }

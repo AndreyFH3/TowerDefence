@@ -1,4 +1,3 @@
-using System.Linq;
 using Levels.Info;
 using Zenject;
 
@@ -16,7 +15,9 @@ namespace Levels.Tower
 
             Subscribe();
 
-            _view.transform.position = infoContainer.GetLevelInfo(info.LevelId).Points.Last();
+            var points = infoContainer.GetLevelInfo(info.LevelId)?.Points;
+            if (points is { Count: > 0 })
+                _view.transform.position = points[points.Count - 1];
         }
 
         private void Subscribe()

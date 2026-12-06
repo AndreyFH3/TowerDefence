@@ -10,7 +10,6 @@ namespace Levels.Game
 
         public System.Action OnResumeButtonClick;
         public System.Action OnHomeButtonClick;
-        public System.Action OnDestroyObject;
 
         private void Awake()
         {
@@ -23,9 +22,5 @@ namespace Levels.Game
             gameObject.SetActive(false);
         }
 
-        private void OnDestroy()
-        {
-            OnDestroyObject?.Invoke();
-        }
     }
 }

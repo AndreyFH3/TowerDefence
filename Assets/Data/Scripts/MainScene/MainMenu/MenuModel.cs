@@ -1,10 +1,11 @@
 using Game.Core;
-using Levels;
 using Levels.Info;
 using Menu.LevelSelect;
 using PlayerData;
 using Sounds;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using Zenject;
 
@@ -14,18 +15,16 @@ namespace Menu
     {
         private LevelSelectionPresenter _levelSelectionPresenter;
         private CompanyProgress _progress;
-        private LevelSceneInfo _levelSceneInfo;
         private LevelInfoContainer _info;
         private LoadingScreenPresenter _loadingPresenter;
         private SoundPlayer _soundPlayer;
 
         [Inject]
-        public void Init(LevelSelectionPresenter presenter, CompanyProgress progress, LevelSceneInfo levelSceneInfo, LevelInfoContainer info, LoadingScreenPresenter loadingPresenter, SoundPlayer soundPlayer)
+        public void Init(LevelSelectionPresenter presenter, CompanyProgress progress, LevelInfoContainer info, LoadingScreenPresenter loadingPresenter, SoundPlayer soundPlayer)
         {
             _loadingPresenter = loadingPresenter;
             _levelSelectionPresenter = presenter;
             _progress = progress;
-            _levelSceneInfo = levelSceneInfo;
             _info = info;
             _soundPlayer = soundPlayer;
             _soundPlayer.PlayMainSceneMusic();
@@ -33,11 +32,10 @@ namespace Menu
 
         public void Continue()
         {
-            var level = _info.GetLevelInfo(_progress.LastPassed);
+            var level = _progress.GetNextLevel(_info.LevelsInfo);
             if (level == null)
                 return;
-            _levelSceneInfo.LevelId = level.LevelId;
-            _loadingPresenter.LoadBattleScene();
+            _loadingPresenter.LoadBattleScene(level.LevelId);
             _soundPlayer.PlayClickSound();
         }
 

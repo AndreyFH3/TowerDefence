@@ -1,10 +1,10 @@
-using UnityEngine;
-using UnityEngine.SceneManagement;
+using System;
+using Cysharp.Threading.Tasks;
 using Zenject;
 
 namespace Game.Core
 {
-    public class LoadingScreenPresenter
+    public class LoadingScreenPresenter : IDisposable
     {
         private LoadingScreenView _view;
         private LoadingScreenModel _model;
@@ -46,17 +46,17 @@ namespace Game.Core
 
         public void LoadBaseScene()
         {
-            _model.LoadBaseSceneAsync();
+            _model.LoadBaseSceneAsync().Forget();
         }
 
-        public void LoadBootstrap()
+        public UniTask<bool> LoadBootstrap()
         {
-            _model.LoadBootstrapSceneAsync();
+            return _model.LoadBootstrapSceneAsync();
         }
 
-        public void LoadBattleScene()
+        public void LoadBattleScene(string levelId)
         {
-            _model.LoadBattleSceneAsync();
+            _model.LoadBattleSceneAsync(levelId).Forget();
         }
     }
 }

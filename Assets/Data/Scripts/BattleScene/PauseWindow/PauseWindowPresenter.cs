@@ -1,3 +1,4 @@
+using System;
 using Game.Core;
 using Levels.Managers;
 using Levels.SignalBus;
@@ -6,7 +7,7 @@ using Zenject;
 
 namespace Levels.Game
 {
-    public class PauseWindowPresenter
+    public class PauseWindowPresenter : IDisposable
     {
         private BattleManager _manager;
         private PauseWindowView _view;
@@ -31,7 +32,6 @@ namespace Levels.Game
         {
             _view.OnResumeButtonClick += Resume;
             _view.OnHomeButtonClick += GoHome;
-            _view.OnDestroyObject += Unsubscribe;
 
             _signalBus.Subscribe<PauseBattleSignal>(ActivateView);
         }
@@ -53,11 +53,10 @@ namespace Levels.Game
             _manager.Resume();
         }
 
-        private void Unsubscribe()
+        public void Dispose()
         {
             _view.OnResumeButtonClick -= Resume;
             _view.OnHomeButtonClick -= GoHome;
-            _view.OnDestroyObject -= Unsubscribe;
 
             _signalBus.Unsubscribe<PauseBattleSignal>(ActivateView);
         }

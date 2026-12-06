@@ -1,7 +1,6 @@
-using System.Threading;
-using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+
 namespace Levels.Tower
 {
     public class TowerView : MonoBehaviour
@@ -12,17 +11,18 @@ namespace Levels.Tower
         [SerializeField] private TextMeshProUGUI _levelText;
         [SerializeField] private float _lineRendererShowTime = .25f;
 
-        public System.Action OnDestroyObject;
+        private float _hideLineAt;
 
         private void Awake()
         {
-            _lineRenderer.gameObject.SetActive(false);
-            _lineRenderer.transform.SetParent(null);
+            _lineRenderer.useWorldSpace = true;
+            _lineRenderer.enabled = false;
         }
 
-        private void OnDestroy()
+        private void Update()
         {
-            OnDestroyObject?.Invoke();    
+            if (_lineRenderer.enabled && Time.time >= _hideLineAt)
+                _lineRenderer.enabled = false;
         }
 
         public void SetPosition(Vector3 position)
@@ -34,22 +34,19 @@ namespace Levels.Tower
         public void Attack(Vector3 target)
         {
             _lineRenderer.gameObject.SetActive(true);
-            _lineRenderer.SetPositions(new[] { _attackStartPoint.position , target});
-            DisableLineRenderer(new CancellationTokenSource().Token).Forget();
-        }
-        private async UniTask DisableLineRenderer(CancellationToken token)
-        {
-            await UniTask.WaitForSeconds(_lineRendererShowTime);
-            _lineRenderer.gameObject.SetActive(false);
+            _lineRenderer.positionCount = 2;
+            _lineRenderer.SetPosition(0, _attackStartPoint.position);
+            _lineRenderer.SetPosition(1, target);
+            _lineRenderer.enabled = true;
+            _hideLineAt = Time.time + _lineRendererShowTime;
         }
 
-        public void SetLevel(int level) => _levelText.text = $"{level}";
+        public void SetLevel(int level) => _levelText.text = level.ToString();
 
         public void UpdateSpriteRenderer(Sprite sprite)
         {
-            _spriteRenderer.sprite = sprite;
+            if (sprite != null)
+                _spriteRenderer.sprite = sprite;
         }
-
-
     }
 }

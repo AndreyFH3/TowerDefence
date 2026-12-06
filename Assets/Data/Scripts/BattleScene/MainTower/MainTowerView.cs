@@ -1,57 +1,49 @@
-using UnityEngine;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
-using System.Threading;
-using System;
+using UnityEngine;
 
 namespace Levels.Tower
 {
     public class MainTowerView : MonoBehaviour
     {
         [SerializeField] private List<SpriteRenderer> _renderers;
-        private CancellationTokenSource _cts;
+        private Color[] _originalColors;
+        private float _restoreAt;
+        private bool _flashing;
 
-        public void SetDamaged(float value)
+        public void SetDamaged(float health)
         {
-            _cts = new();
-            Light(_cts.Token).Forget();
-        }
+            if (health <= 0)
+                return;
 
-        private async UniTask Light(CancellationToken token)
-        {
-            try
+            if (!_flashing)
             {
-                var colorList = new List<Color>();
-                foreach (var renderer in _renderers)
+                _originalColors ??= new Color[_renderers.Count];
+                for (int i = 0; i < _renderers.Count; i++)
                 {
-                    colorList.Add(renderer.color);
-                    renderer.color = Color.red;
-                }
-                await UniTask.WaitForSeconds(1, false, PlayerLoopTiming.Update, token);
-
-                for (int i = 0; i < colorList.Count; i++)
-                {
-                    _renderers[i].color = colorList[i];
+                    _originalColors[i] = _renderers[i].color;
+                    _renderers[i].color = Color.red;
                 }
             }
-            catch (OperationCanceledException)
-            {
-                Debug.Log("Tower Light Stopped");
-            }
+
+            _flashing = true;
+            _restoreAt = Time.time + 1;
         }
 
-        private void OnDestroy()
+        private void Update()
         {
-            _cts?.Cancel();
+            if (!_flashing || Time.time < _restoreAt)
+                return;
+
+            _flashing = false;
+            for (int i = 0; i < _renderers.Count; i++)
+                _renderers[i].color = _originalColors[i];
         }
 
         public void Die()
         {
+            _flashing = false;
             foreach (var renderer in _renderers)
-            {
                 renderer.color = Color.red;
-
-            }
         }
     }
 }

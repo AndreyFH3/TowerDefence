@@ -1,44 +1,29 @@
-﻿using Levels.Info;
-using Levels.Info.Tower;
-using Levels.Managers;
 using Levels.Tower;
-using Sounds;
-using UnityEngine;
 using Zenject;
 
 namespace Levels.Spawner
 {
-    public class TowerFactory : IFactory<Vector3, BulletType, BattleManager, TowerModel>
+    public class TowerFactory
     {
-        private DiContainer _container;
-        private TowerDataContainer _data;
-        private Zenject.SignalBus _signalBus;
+        private readonly DiContainer _container;
 
-        [Inject]
-        public void Init(DiContainer container, TowerDataContainer data, Zenject.SignalBus signalBus) 
+        public TowerFactory(DiContainer container)
         {
             _container = container;
-            _data = data;
-            _signalBus = signalBus;
         }
 
-        public TowerModel Create(Vector3 spawnPosition, BulletType type, BattleManager manager)
+        public TowerView Create(TowerModel tower)
         {
-            var data = _data.GetTowerData(type);
+            var view = _container.TryResolveId<TowerView>(tower.AttackType.ToString());
+            if (view == null)
+                return null;
 
-            TowerModel model = _container.Instantiate<TowerModel>();
-            TowerView view = _container.ResolveId<TowerView>(type.ToString());
-            TowerPresenter presenter = _container.Instantiate<TowerPresenter>();
-            SoundPlayer soundPlayer = _container.Resolve<SoundPlayer>();
-
-            model.Init(data.GetUpgrade(0), data.Type, _data);
-            model.SetPosition(spawnPosition);
-            
-            presenter.Init(model,view,manager,_signalBus,soundPlayer);
-            
-            view.SetPosition(spawnPosition);
-
-            return model;
+            view.SetPosition(tower.Position);
+            view.SetLevel(tower.Level);
+            view.UpdateSpriteRenderer(tower.Sprite);
+            return view;
         }
+
+        public bool HasView(Levels.Info.BulletType type) => _container.HasBindingId<TowerView>(type.ToString());
     }
 }
