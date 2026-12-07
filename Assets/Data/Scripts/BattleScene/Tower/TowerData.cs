@@ -3,13 +3,23 @@ using System.Collections.Generic;
 
 namespace Levels.Info.Tower
 {
+    public enum TowerTargetPriority
+    {
+        ClosestToTower,
+        ClosestToCore,
+        LowestHealth,
+        HighestHealth
+    }
+
     [System.Serializable]
     public class TowerData
     {
         [SerializeField] private BulletType _type;
+        [SerializeField] private TowerTargetPriority _targetPriority;
         [SerializeField] private int _buildPrice = 100;
         [SerializeField] private List<TowerLevelInfo> towerUpdateNext = null;
         public BulletType Type => _type;
+        public TowerTargetPriority TargetPriority => _targetPriority;
         public int MaxLevel => towerUpdateNext?.Count ?? 0;
         public int BuildPrice => _buildPrice;
         public TowerLevelInfo GetUpgrade(int index)

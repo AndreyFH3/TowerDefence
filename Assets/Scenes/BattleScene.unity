@@ -843,7 +843,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1276540844376178716, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 215
+      value: 244
       objectReference: {fileID: 0}
     - target: {fileID: 1276540844376178716, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -931,7 +931,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1657004587167441085, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_text
-      value: Start Wave
+      value: "\u041D\u0430\u0447\u0430\u0442\u044C \u0432\u043E\u043B\u043D\u0443"
       objectReference: {fileID: 0}
     - target: {fileID: 1657004587167441085, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_fontSize
@@ -955,7 +955,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3491016636231979790, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 20
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 3491016636231979790, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1037,7 +1037,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5912584861019219679, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 20
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 5912584861019219679, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1109,7 +1109,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8895557260296625695, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 20
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 8895557260296625695, guid: 789a003fa93c56d4fb9ce572cf316aaa, type: 3}
       propertyPath: m_AnchoredPosition.y

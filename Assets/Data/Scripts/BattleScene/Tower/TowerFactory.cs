@@ -21,6 +21,7 @@ namespace Levels.Spawner
             view.SetPosition(tower.Position);
             view.SetLevel(tower.Level);
             view.UpdateSpriteRenderer(tower.Sprite);
+            view.SetAttackType(tower.AttackType);
             return view;
         }
 

@@ -24,7 +24,7 @@ namespace Menu.LevelSelect
 
         public void SetData(LevelInfo info)
         {
-            levelName.text = info.LevelId;
+            levelName.text = info.LevelId.Replace("LEVEL_", "Рубеж ");
             levelIcon.sprite = info.Sprite;
         }
 

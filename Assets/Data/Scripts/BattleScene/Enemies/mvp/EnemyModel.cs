@@ -17,6 +17,8 @@ namespace Levels.Enemies
         }
 
         public Vector3 Position { get; private set; }
+        public float TravelledDistance { get; private set; }
+        public float Health => _health;
         public float HealthFraction => _health / _data.Health;
         public bool IsAlive => _health > 0;
         public int Damage => _data.AttackPower;
@@ -32,10 +34,12 @@ namespace Levels.Enemies
                 if (distance > remaining)
                 {
                     Position = Vector3.MoveTowards(Position, target, remaining);
+                    TravelledDistance += remaining;
                     return false;
                 }
 
                 Position = target;
+                TravelledDistance += distance;
                 remaining -= distance;
                 _nextPoint++;
             }

@@ -21,6 +21,7 @@ namespace Levels.Game
             _factory = factory;
 
             CreateBattleFieldView(sceneInfo.LevelId);
+            _manager.SetGate(_view != null ? _view.Gate : null);
 			InitSpots();      
 		}
 

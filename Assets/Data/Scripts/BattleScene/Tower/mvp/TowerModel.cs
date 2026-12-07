@@ -25,6 +25,7 @@ namespace Levels.Tower
         public float Distance => Stats.Distance;
         public float Damage => Stats.Damage;
         public BulletType AttackType => _data.Type;
+        public TowerTargetPriority TargetPriority => _data.TargetPriority;
         public Sprite Sprite => Stats.Sprite;
 
         public void Upgrade()

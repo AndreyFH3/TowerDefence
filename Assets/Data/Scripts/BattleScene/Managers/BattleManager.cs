@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Levels.Enemies;
+using Levels.Game;
 using Levels.Game.Sub;
 using Levels.Info;
 using Levels.Info.Tower;
@@ -41,6 +42,7 @@ namespace Levels.Managers
         private EnemyData[] _waveEnemies = Array.Empty<EnemyData>();
         private readonly bool _levelValid;
         private bool _disposed;
+        private BattleGateView _gate;
 
         public event Action OnBattleWin;
         public event Action OnBattleLose;
@@ -82,6 +84,8 @@ namespace Levels.Managers
             int total = _level?.Waves?.Count ?? 0;
             return (Math.Min(_waveIndex + 1, total), total);
         }
+
+        public void SetGate(BattleGateView gate) => _gate = gate;
 
         public void Pause()
         {
@@ -133,7 +137,7 @@ namespace Levels.Managers
 
             _waveEnemies = enemies;
             _nextEnemy = 0;
-            _spawnTime = 0;
+            _spawnTime = enemies.Length > 0 && _gate != null ? _gate.Open() + 0.06f : 0f;
             _state = State.Running;
             OnWaveStarted?.Invoke();
             return true;
@@ -233,7 +237,12 @@ namespace Levels.Managers
 
             var data = _waveEnemies[_nextEnemy++];
             var position = _level.Points[0];
-            _enemies.Add((new EnemyModel(data, position), _enemyFactory.Create(data, position)));
+            var view = _enemyFactory.Create(data, position);
+            if (_gate != null)
+                view.PlayEntrance(_gate.RevealAfterDistance);
+            _enemies.Add((new EnemyModel(data, position), view));
+            if (_nextEnemy == _waveEnemies.Length && _gate != null)
+                _gate.CloseAfterExit(data.Speed);
             _spawnTime += SpawnInterval;
         }
 
@@ -244,7 +253,7 @@ namespace Levels.Managers
                 var (enemy, view) = _enemies[i];
                 if (!enemy.Advance(_level.Points, deltaTime))
                 {
-                    view.SetPosition(enemy.Position);
+                    view.SetPosition(enemy.Position, enemy.TravelledDistance);
                     i++;
                     continue;
                 }
@@ -275,14 +284,14 @@ namespace Levels.Managers
                 var (enemy, enemyView) = _enemies[index];
                 tower.MarkAttack();
                 enemy.TakeDamage(tower.Damage, tower.AttackType);
-                enemyView.SetHealth(enemy.HealthFraction);
+                enemyView.ShowHit(enemy.HealthFraction, TowerView.ShotTravelTime);
                 towerView.Attack(enemy.Position);
                 _sound.PlayTowerShootSound();
 
                 if (!enemy.IsAlive)
                 {
                     _enemies.RemoveAt(index);
-                    enemyView.SetDieAnimation();
+                    enemyView.SetDieAnimation(TowerView.ShotTravelTime);
                     Wallet.AddCoins(enemy.KillReward);
                     _sound.PlayEnemyDieSound();
                 }
@@ -292,15 +301,29 @@ namespace Levels.Managers
         private int FindTarget(TowerModel tower)
         {
             int target = -1;
-            float bestDistance = tower.Distance * tower.Distance;
+            float radiusSquared = tower.Distance * tower.Distance;
+            float bestScore = float.PositiveInfinity;
             for (int i = 0; i < _enemies.Count; i++)
             {
-                float distance = (_enemies[i].Model.Position - tower.Position).sqrMagnitude;
-                if (distance > bestDistance || (target >= 0 && distance == bestDistance))
+                var (enemy, view) = _enemies[i];
+                if (!view.IsVisible)
+                    continue;
+                float distance = (enemy.Position - tower.Position).sqrMagnitude;
+                if (distance > radiusSquared)
+                    continue;
+
+                float score = tower.TargetPriority switch
+                {
+                    TowerTargetPriority.ClosestToCore => -enemy.TravelledDistance,
+                    TowerTargetPriority.LowestHealth => enemy.Health,
+                    TowerTargetPriority.HighestHealth => -enemy.Health,
+                    _ => distance
+                };
+                if (score >= bestScore)
                     continue;
 
                 target = i;
-                bestDistance = distance;
+                bestScore = score;
             }
 
             return target;
