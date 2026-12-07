@@ -6,9 +6,9 @@
 
 ## Геймплей
 
-![Фрагмент боя в Tower Defence Lite. Големы идут по дороге, а пушка, огненная и водная башни защищают заставу.](ProjectDocs/media/gameplay.gif)
+![Фрагмент боя в Tower Defence Lite. Големы идут по дороге, а пушка, огненная и водная башни защищают заставу.](ProjectDocs/media/battle-updated-hud.gif)
 
-[Открыть скриншот боя](ProjectDocs/media/gameplay.png)
+[Открыть скриншот боя](ProjectDocs/media/battle-updated-hud.png)
 
 | Главное меню | Выбор миссии |
 | --- | --- |
